@@ -1,0 +1,2 @@
+# Python 3.10+ standard library only.
+# No Python packages or GCP credentials are required for the local demo.

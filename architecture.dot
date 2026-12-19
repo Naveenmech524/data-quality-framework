@@ -1,0 +1,22 @@
+digraph Quality {
+  graph [rankdir=TB, bgcolor="#F8FAFD", pad="0.30", nodesep="0.35", ranksep="0.55", labelloc=t, label="DATA QUALITY FRAMEWORK  |  RETAIL ORDERS", fontsize=23, fontname="DejaVu Sans", fontcolor="#142D49", dpi=140];
+  node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#B0C4D9", penwidth=1.5, fontname="DejaVu Sans", fontsize=13, margin="0.20,0.14", fontcolor="#142D49"];
+  edge [fontname="DejaVu Sans", fontsize=11, color="#657F9C", fontcolor="#48617C", arrowsize=0.8];
+  source [label="ORDER INPUT\nSynthetic CSV"];
+  ref [label="REFERENCE DATA\nCustomer IDs"];
+  config [label="RULE CONFIG\nJSON / 90% threshold"];
+  engine [label="PYTHON QUALITY ENGINE\nCompleteness • Validity • Uniqueness\nIntegrity • Freshness", fillcolor="#E6F0FF", color="#477BC5"];
+  clean [label="CLEAN CANDIDATE\n8 accepted records", fillcolor="#E7F5EC", color="#399262"];
+  reject [label="QUARANTINE\n10 rejected records + reasons", fillcolor="#FFF0E2", color="#C38037"];
+  audit [label="QUALITY REPORT\n44.44% accepted / rule counts", fillcolor="#EEF0FA", color="#6C76B4"];
+  gate [label="QUALITY GATE\nNonempty batch + at least 90%", fillcolor="#E6F0FF", color="#477BC5"];
+  blocked [label="FAIL: BLOCK LOAD\nSample result / exit code 2", fillcolor="#FDEBEC", color="#BA565A"];
+  pass [label="PASS: ELIGIBLE FOR LOAD\nDownstream consumer (not implemented)", fillcolor="#E7F5EC", color="#399262"];
+  {rank=same; source; ref; config;}
+  source -> engine; ref -> engine; config -> engine;
+  engine -> clean [label="valid"]; engine -> reject [label="invalid"]; engine -> audit [label="metrics"];
+  {rank=same; clean; audit; reject;}
+  clean -> gate [label="candidate"]; audit -> gate [label="score"];
+  gate -> blocked [label="below threshold"]; gate -> pass [label="meets threshold"];
+  {rank=same; blocked; pass;}
+}
